@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Xynthia Kavelaars">
+<meta name="dcterms.date" content="2026-11-25">
+<meta name="description" content="Data often have more than two levels, but keeping only two can be convenient. This post shows why the answer depends on the level that is left out, and why a share of variation that looks negligible can still matter.">
+
+<title>Sample size planning for clustered data – Part 3: Which level can you leave out? – The Open Inference Lab</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bb62276ab45c84d9efd712f51ff97b5a.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-81d1f34d430a71368f0fa7429a88e189.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/quarto-contrib/academicons-1.9.4/all.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/academicons-1.9.4/size.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script defer="" src="https://cloud.umami.is/script.js" data-website-id="71a9cfd8-e761-4d57-babf-91089ce63560"></script>
+<meta name="google-site-verification" content="PprGBav35N-CCX_NWDylEj48nnkKU_dGJgeH2yvu25w">
+
+
+<link rel="stylesheet" href="../../hide-citation.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">The Open Inference Lab</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../posts.html"> 
+<span class="menu-text">Blog posts</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-about" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">About</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-about">    
+        <li>
+    <a class="dropdown-item" href="../../about.html">
+ <span class="dropdown-text">About me</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../about/software.html">
+ <span class="dropdown-text">Software</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../about/publications.html">
+ <span class="dropdown-text">Publications</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://research.ou.nl/en/persons/xynthia-kavelaars/"> 
+<span class="menu-text"><img src="images/Logo_OU_klein.jpg" style="height:22px !important; width:auto !important; max-height:22px !important; vertical-align:middle;" alt="Logo"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/XynthiaKavelaars"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://xynthia-kavelaars.bsky.social"> <i class="bi bi-bluesky" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://mastodon.social/@xynthiakavelaars"> <i class="bi bi-mastodon" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="http://www.linkedin.com/in/xynthia-kavelaars-7a0377129"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://orcid.org/0000-0003-1600-3153"> 
+<span class="menu-text"><i class="ai  ai-orcid" aria-label="orcid"></i></span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://www.researchgate.net/profile/Xynthia-Kavelaars"> 
+<span class="menu-text"><i class="ai  ai-researchgate" aria-label="researchgate"></i></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="mailto:xynthia.kavelaars@ou.nl"> <i class="bi bi-envelope" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../posts.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Sample size planning for clustered data – Part 3: Which level can you leave out?</h1>
+                  <div>
+        <div class="description">
+          Data often have more than two levels, but keeping only two can be convenient. This post shows why the answer depends on the level that is left out, and why a share of variation that looks negligible can still matter.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">multilevel</div>
+                <div class="quarto-category">type I error</div>
+                <div class="quarto-category">R</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Xynthia Kavelaars </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">November 25, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#one-trial-three-levels" id="toc-one-trial-three-levels" class="nav-link" data-scroll-target="#one-trial-three-levels">One trial, three levels</a></li>
+  <li><a href="#a-valid-test-needs-a-correct-estimate-of-the-variance-of-the-practice-means" id="toc-a-valid-test-needs-a-correct-estimate-of-the-variance-of-the-practice-means" class="nav-link" data-scroll-target="#a-valid-test-needs-a-correct-estimate-of-the-variance-of-the-practice-means">A valid test needs a correct estimate of the variance of the practice means</a></li>
+  <li><a href="#what-might-decide-the-consequences-of-leaving-out-a-level" id="toc-what-might-decide-the-consequences-of-leaving-out-a-level" class="nav-link" data-scroll-target="#what-might-decide-the-consequences-of-leaving-out-a-level">What might decide the consequences of leaving out a level?</a>
+  <ul class="collapse">
+  <li><a href="#factor-1-the-size-of-the-differences-between-therapists" id="toc-factor-1-the-size-of-the-differences-between-therapists" class="nav-link" data-scroll-target="#factor-1-the-size-of-the-differences-between-therapists">Factor 1: the size of the differences between therapists</a></li>
+  <li><a href="#factor-2-how-the-clients-are-spread-over-therapists-and-practices" id="toc-factor-2-how-the-clients-are-spread-over-therapists-and-practices" class="nav-link" data-scroll-target="#factor-2-how-the-clients-are-spread-over-therapists-and-practices">Factor 2: how the clients are spread over therapists and practices</a></li>
+  <li><a href="#factor-3-the-level-at-which-the-intervention-varies" id="toc-factor-3-the-level-at-which-the-intervention-varies" class="nav-link" data-scroll-target="#factor-3-the-level-at-which-the-intervention-varies">Factor 3: the level at which the intervention varies</a></li>
+  </ul></li>
+  <li><a href="#three-analyses-all-levels-without-therapists-or-without-practices" id="toc-three-analyses-all-levels-without-therapists-or-without-practices" class="nav-link" data-scroll-target="#three-analyses-all-levels-without-therapists-or-without-practices">Three analyses: all levels, without therapists, or without practices</a></li>
+  <li><a href="#what-happens-to-the-differences-at-a-level-that-is-left-out" id="toc-what-happens-to-the-differences-at-a-level-that-is-left-out" class="nav-link" data-scroll-target="#what-happens-to-the-differences-at-a-level-that-is-left-out">What happens to the differences at a level that is left out?</a></li>
+  <li><a href="#what-happens-when-the-analysis-does-not-include-the-practices-as-a-level" id="toc-what-happens-when-the-analysis-does-not-include-the-practices-as-a-level" class="nav-link" data-scroll-target="#what-happens-when-the-analysis-does-not-include-the-practices-as-a-level">What happens when the analysis does not include the practices as a level?</a></li>
+  <li><a href="#what-happens-when-the-analysis-does-not-include-the-therapists-as-a-level" id="toc-what-happens-when-the-analysis-does-not-include-the-therapists-as-a-level" class="nav-link" data-scroll-target="#what-happens-when-the-analysis-does-not-include-the-therapists-as-a-level">What happens when the analysis does not include the therapists as a level?</a>
+  <ul class="collapse">
+  <li><a href="#do-larger-differences-between-therapists-affect-the-standard-error-when-the-therapists-are-left-out" id="toc-do-larger-differences-between-therapists-affect-the-standard-error-when-the-therapists-are-left-out" class="nav-link" data-scroll-target="#do-larger-differences-between-therapists-affect-the-standard-error-when-the-therapists-are-left-out">Do larger differences between therapists affect the standard error when the therapists are left out?</a></li>
+  <li><a href="#do-more-clients-per-therapist-or-an-unequal-spread-affect-the-standard-error" id="toc-do-more-clients-per-therapist-or-an-unequal-spread-affect-the-standard-error" class="nav-link" data-scroll-target="#do-more-clients-per-therapist-or-an-unequal-spread-affect-the-standard-error">Do more clients per therapist, or an unequal spread, affect the standard error?</a></li>
+  </ul></li>
+  <li><a href="#what-this-means-for-analysis-and-planning" id="toc-what-this-means-for-analysis-and-planning" class="nav-link" data-scroll-target="#what-this-means-for-analysis-and-planning">What this means for analysis and planning</a></li>
+  <li><a href="#for-the-test-the-level-matters-more-than-the-size-of-the-differences" id="toc-for-the-test-the-level-matters-more-than-the-size-of-the-differences" class="nav-link" data-scroll-target="#for-the-test-the-level-matters-more-than-the-size-of-the-differences">For the test, the level matters more than the size of the differences</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+
+
+<style>
+.description { display: none; }
+</style>
+<div class="alert alert-info border-0 rounded-3" style="background: #F5F5F5; color: #1a5d54; padding: 2rem; border-left: 5px solid #2B8A7A;">
+<h3 style="margin-top: 0; color: #2B8A7A;" class="anchored">
+🧩 Which level can you leave out?
+</h3>
+<p>
+Clients are often treated by therapists who work in practices, but data analyses and power analyses tend to keep only two of these levels. This post shows why the answer depends on the level that is left out, and why a share of variation that looks negligible can still matter.
+</p>
+</div>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>In multilevel analysis, leaving out a level can be a tempting simplification, especially when little variation is expected at that level. Imagine a researcher who is preparing the analysis of a trial investigating the effects of intuitive eating vs.&nbsp;structured dietary rules on body image among clients struggling with eating concerns. In this fictive trial, clients were recruited in psychology practices, and these practices were randomised to intuitive eating or to structured dietary rules. Hence, data have a multilevel structure and we’re dealing with a cluster-randomised trial design. Since the clients in each practice were treated by a few therapists, a three-level data structure with clients nested within therapists and therapists nested within practices would describe the data best. The most complete analysis would be a three-level structure as well, taking both the practices and the therapists into account. Yet the researcher hesitates. Most practices have only two or three therapists, which makes it harder to say how much therapists really differ. Earlier studies suggest that those differences are small anyway, small enough for the researcher to call them negligible. And an analysis that only takes the practices into account is easier to run and easier to explain. Leaving out the therapists looks like a sensible choice.</p>
+<p>But is that right? Can a level simply be left out when it seems to add little to the dependency structure, while complicating analyses? Does it affect standard errors, p-values or other estimates, similar to ignoring dependency in a two-level dataset? That is the topic of this post: what happens to the type I error rate of the intervention effect when a level is left out of the analysis in a three-level data structure? Moerbeek (2004) and Van den Noortgate, Opdenakker and Onghena (2005) worked out the answer for balanced designs, in which every practice has the same number of therapists and every therapist the same number of clients. Van Landeghem, De Fraine and Van Damme (2005) added that the answer can change once a design is not balanced. Below, I illustrated their findings with a fictive trial scenario.</p>
+</section>
+<section id="one-trial-three-levels" class="level2">
+<h2 class="anchored" data-anchor-id="one-trial-three-levels">One trial, three levels</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The running example
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The trial compares two programmes for adults with eating and body image concerns that are not severe enough for a diagnosis. One programme is based on intuitive eating, and the other on structured dietary rules. The outcome is body image. Psychology practices recruit the clients, and whole practices are randomised to one of the two programmes. The trial is designed to detect a standardised effect of 0.25, with a one-sided α of 0.05 and a power of 80%. Clients in the same practice resemble each other somewhat: 5% of the total variation in body image lies between practices. This share is the intraclass correlation (ICC), here 0.05. With 15 clients per practice, the power analysis then requires 23 practices per arm. Earlier posts in this series used the same trial to look at what each extra client contributes (<a href="https://xynthiakavelaars.github.io/OpenInferenceLab/posts/2026-09-multilevel-sample-size-computation/">Part 1</a>) and at practices that recruit unequal numbers of clients (<a href="https://xynthiakavelaars.github.io/OpenInferenceLab/posts/2026-10-multilevel-cluster-size/">Part 2</a>).</p>
+</div>
+</div>
+<p>The trial was planned with two levels: clients within practices. As the introduction showed, the data actually have a third level in between, because each client is treated by one of the therapists of the practice. Not all dependency between clients of the same therapist is problematic. It matters when clients of the same therapist resemble each other more in the outcome, body image, than clients of different therapists in the same practice do. That can happen when one therapist explains the programme in a different way than another therapist, for example, or attracts a different group of clients. The data then contain a dependency that the analysis may have to take into account. Whether it really has to is the question at hand. <a href="#fig-structure" class="quarto-xref">Figure&nbsp;1</a> contrasts the structure that was planned with the structure that the data actually have.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-structure" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-structure-1.png" class="img-fluid figure-img" width="864">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Planned and actual structure of the trial
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="a-valid-test-needs-a-correct-estimate-of-the-variance-of-the-practice-means" class="level2">
+<h2 class="anchored" data-anchor-id="a-valid-test-needs-a-correct-estimate-of-the-variance-of-the-practice-means">A valid test needs a correct estimate of the variance of the practice means</h2>
+<p>Leaving out a level can cause two kinds of problems. The test of the intervention effect can become invalid, and the variation at each level can be estimated incorrectly. The second problem matters when a study reports the variation at each level, for example as an ICC that other researchers use to plan their own trial. The first problem is the more urgent one in this study, because the test answers the research question. For a valid test, the analysis needs a correct standard error of the intervention effect. In this trial, the intervention varies between practices, so the test compares the practice means in one arm with the practice means in the other arm. The standard error is then computed from two ingredients: the variance of the practice means within an arm, and the number of practices in each arm.</p>
+<p>If an analysis estimates the variance of the practice means correctly and bases its standard error on the number of practices, that standard error is correct as well. If it underestimates this variance, or bases its standard error on a larger number of units, the standard error is too small. As with ignoring the dependency in a two-level data set, the test then finds an effect more often than α allows when there is no effect. Such a finding is a false positive, and the proportion of trials with a false positive is the type I error rate. If the analysis overestimates the variance, its standard error is too large. The test then becomes conservative: it finds a real effect less often than it could. <a href="#fig-valid" class="quarto-xref">Figure&nbsp;2</a> illustrates this for the running example.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-valid" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-valid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-valid-1.png" class="img-fluid figure-img" width="864">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-valid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Standard error and false positives
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Again, the <em>planned</em> trial had two levels: practices and clients. In the <em>realised</em> trial, however, the clients of a practice are treated by a few therapists, so a practice mean also contains the deviations of these therapists. As a result, the variance of the practice means consists of three parts. The first part is the variance between practices. The second part is the variance between therapists within the same practice, divided by the number of therapists in a practice. The third part is the variance between clients of the same therapist, divided by the number of clients in a practice. So for a practice of a given size, the second part depends on how many therapists share the clients, and on how equally the clients are spread over them. <a href="#fig-parts" class="quarto-xref">Figure&nbsp;3</a> shows the consequence for the 15 clients of a practice: the variance of the practice means is larger when fewer therapists share the clients, or when they share them unequally. An analysis that leaves out a level builds the variance of the practice means from a different set of variance components, so its standard error can be wrong.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-parts" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-parts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-parts-1.png" class="img-fluid figure-img" width="720">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Three parts of the variance of the practice means
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="what-might-decide-the-consequences-of-leaving-out-a-level" class="level2">
+<h2 class="anchored" data-anchor-id="what-might-decide-the-consequences-of-leaving-out-a-level">What might decide the consequences of leaving out a level?</h2>
+<p>So what decides whether leaving out the therapists affects the test? The articles mentioned above point to three factors, and two of them are usual suspects.</p>
+<section id="factor-1-the-size-of-the-differences-between-therapists" class="level3">
+<h3 class="anchored" data-anchor-id="factor-1-the-size-of-the-differences-between-therapists">Factor 1: the size of the differences between therapists</h3>
+<p>The first is the relative size of the differences between therapists, which is the argument of the researcher. That argument builds on what is known for two levels: the larger the ICC, the stronger the dependency between clients, the larger the design effect (the factor by which the clustering increases the sampling variance of a mean, compared with independent units), and the more an analysis without the clustering underestimates the standard error. By the same logic, small differences between therapists would suggest that leaving them out does not matter much.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-factor-size" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-factor-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-factor-size-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-factor-size-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Factor 1: the size of the differences between therapists
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="factor-2-how-the-clients-are-spread-over-therapists-and-practices" class="level3">
+<h3 class="anchored" data-anchor-id="factor-2-how-the-clients-are-spread-over-therapists-and-practices">Factor 2: how the clients are spread over therapists and practices</h3>
+<p>The second usual suspect is how the clients are spread over the therapists: how many therapists share the clients of a practice, how equally the clients are spread over them (Figure 5), and how large the practices are. As the previous section showed, the first two determine how much the therapists contribute to the variance of the practice means. In that sense, the number of clients per therapist is the cluster size at the middle level. For practices, <a href="https://xynthiakavelaars.github.io/OpenInferenceLab/posts/2026-09-multilevel-sample-size-computation/">Part 1</a> of this series showed that cluster size matters: even a small ICC can make a clear difference when each practice contains many clients. <a href="https://xynthiakavelaars.github.io/OpenInferenceLab/posts/2026-10-multilevel-cluster-size/">Part 2</a> showed that the equality of cluster sizes matters as well. In those posts, cluster size and its equality affected the effective sample size of a trial, and therefore its power. Since power and the test both depend on the standard error of the intervention effect, it seems plausible that they also affect the type I error rate when the therapists are left out.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-factor-spread" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-factor-spread-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-factor-spread-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-factor-spread-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Factor 2: the spread of the clients over the therapists
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="factor-3-the-level-at-which-the-intervention-varies" class="level3">
+<h3 class="anchored" data-anchor-id="factor-3-the-level-at-which-the-intervention-varies">Factor 3: the level at which the intervention varies</h3>
+<p>A third factor is less obvious, but it may matter as well: the level at which the intervention varies (i.e., the level of randomisation). In a multilevel model, the intervention is a predictor like any other, and each predictor varies at a particular level. For many predictors, the variable itself determines that level. The size of a practice, for example, can only differ between practices. For a randomised intervention, the researcher can often choose that level, because the researcher decides which units are randomised. Each choice has its own advantages and disadvantages. In the trial of this post, whole practices are randomised, so the intervention varies between practices only. From here on, this level is called the level of the intervention.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-factor-level" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-factor-level-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-factor-level-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-factor-level-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Factor 3: the level at which the intervention varies
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Why might the level of the intervention matter? As explained earlier, the standard error is based on the variance of the practice means, because the intervention effect is estimated by comparing practices. That only works when the analysis includes the practices. An analysis without the practices treats smaller units as independent, so its standard error would be too small. With three levels, leaving out the level of the intervention might therefore cause more problems than leaving out another level. One might expect that a low ICC at the level of the intervention makes this less of a concern. Yet Part 1 showed that even a small ICC can make a clear difference when each cluster contains many clients. So leaving out the level of the intervention might matter even when the ICC at that level is low.</p>
+</section>
+</section>
+<section id="three-analyses-all-levels-without-therapists-or-without-practices" class="level2">
+<h2 class="anchored" data-anchor-id="three-analyses-all-levels-without-therapists-or-without-practices">Three analyses: all levels, without therapists, or without practices</h2>
+<p>To see what leaving out a level does, three analyses of the same data are compared: a full analysis, a practices-only analysis, and a therapists-only analysis. The full analysis includes practices and therapists, and thus matches the three-level structure of the data. The practices-only analysis leaves out the therapists (i.e., the middle level). This is the choice that the researcher in the introduction considered. The therapists-only analysis leaves out the practices (i.e., the upper level), and with that the level of the intervention. <a href="#fig-analyses" class="quarto-xref">Figure&nbsp;7</a> shows which levels each analysis includes.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-analyses" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-analyses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-analyses-1.png" class="img-fluid figure-img" width="864">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-analyses-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Levels included in each analysis
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="what-happens-to-the-differences-at-a-level-that-is-left-out" class="level2">
+<h2 class="anchored" data-anchor-id="what-happens-to-the-differences-at-a-level-that-is-left-out">What happens to the differences at a level that is left out?</h2>
+<p>Leaving out a level does not remove the differences at that level from the data. Instead, the analysis attributes them to the levels that remain. In the practices-only analysis, one part of the differences between therapists ends up between practices and the other part within practices. In the therapists-only analysis, the differences between practices end up between therapists, because the therapists are then the highest level in the model. Moerbeek (2004) and Van den Noortgate, Opdenakker and Onghena (2005) described these shifts for balanced designs. They also showed that the share that ends up at each level depends on the numbers of units, such as the number of therapists per practice. <a href="#fig-moved" class="quarto-xref">Figure&nbsp;8</a> shows the shift in the practices-only analysis for practices with 5 therapists each. In the worked example below the figure, we give a small numerical illustration of the shift in variances.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-moved" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-moved-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-moved-1.png" class="img-fluid figure-img" width="720">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-moved-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Where the variation of a level that is left out ends up
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Worked example: where the variation between therapists ends up
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>This example shows, with invented numbers, how the full analysis and the practices-only analysis estimate the variance components, and why both analyses still arrive at the same variance of the practice means. It uses three practices, each with two therapists who each see two clients. The numbers are invented to keep the arithmetic simple.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Practice</th>
+<th>Therapist</th>
+<th>Clients</th>
+<th>Therapist mean</th>
+<th>Practice mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>A1</td>
+<td>2, 4</td>
+<td>3</td>
+<td>4.5</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>A2</td>
+<td>5, 7</td>
+<td>6</td>
+<td>4.5</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>B1</td>
+<td>5, 7</td>
+<td>6</td>
+<td>7.5</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>B2</td>
+<td>8, 10</td>
+<td>9</td>
+<td>7.5</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>C1</td>
+<td>8, 10</td>
+<td>9</td>
+<td>10.5</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td>C2</td>
+<td>11, 13</td>
+<td>12</td>
+<td>10.5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three levels.</strong> The estimation works from the bottom up, and each level uses the estimate of the level below to remove chance from the means.</p>
+<ol type="1">
+<li><p><em>Variation between clients of the same therapist.</em> The squared deviations of the clients from the mean of their therapist add up to 12. Each therapist mean is computed from the same clients, so 6 of the 12 deviations are free. The estimate is 12 / 6 = 2.00.</p></li>
+<li><p><em>Variation between therapists within a practice.</em> The squared deviations of the therapist means from the mean of their practice add up to 13.5, with 3 free deviations, so the therapist means differ with a variance of 4.50. A therapist mean rests on 2 clients, so 2.00 / 2 = 1.00 of that variance is chance. The estimate is 4.50 − 1.00 = 3.50.</p></li>
+<li><p><em>Variation between practices.</em> The practice means differ with a variance of 9.00. A practice mean contains chance from its 2 therapists (3.50 / 2 = 1.75) and from its 4 clients (2.00 / 4 = 0.50). The estimate is 9.00 − 1.75 − 0.50 = 6.75.</p></li>
+</ol>
+<p><strong>Two levels, therapists left out (the practices-only analysis).</strong> The squared deviations of the clients from the mean of their practice add up to 39, with 9 free deviations. The variation within practices is therefore 4.33, which is larger than the 2.00 from step 1, because the differences between therapists now count as differences between clients. The practice means still differ with a variance of 9.00, and the practices-only analysis attributes 4.33 / 4 = 1.08 of that to chance. The variation between practices is therefore 7.92, which is larger than the 6.75 from step 3. Of the variation between therapists (3.50), 1.17 ends up between practices and 2.33 within practices.</p>
+<p><strong>Why the test is still valid.</strong> Both analyses arrive at the same variance of the practice means, namely 9.00. In the full analysis this is 6.75 + 3.50 / 2 + 2.00 / 4, and in the practices-only analysis it is 7.92 + 4.33 / 4. As a result, the standard error of the overall mean is 1.73 in the full analysis and 1.73 in the practices-only analysis. A comparison of two arms with the same structure works the same way.</p>
+<p><strong>Why the therapists-only analysis is not valid.</strong> The therapists-only analysis works with six therapist means and treats them as independent. It estimates the variation between therapists at 8.90 and the standard error of the overall mean at 1.28. The overall mean rests on three practices, however, and not on six independent therapists, so its standard error is too small.</p>
+<p>All variance components in this example are equal to the REML estimates of <code>nlme::lme</code>.</p>
+</div>
+</div>
+</div>
+<p>As a result, the variation at the remaining levels changes whenever the level that is left out holds differences of its own. That matters when a study reports an ICC that other researchers use to plan their own trial, which is a topic for a later post. For the test of the intervention, what matters is whether the variance of the practice means changes as well. The next two sections look at that question, first for the level of the intervention and then for the therapists.</p>
+</section>
+<section id="what-happens-when-the-analysis-does-not-include-the-practices-as-a-level" class="level2">
+<h2 class="anchored" data-anchor-id="what-happens-when-the-analysis-does-not-include-the-practices-as-a-level">What happens when the analysis does not include the practices as a level?</h2>
+<p>Leaving out the practices can seem just as reasonable as leaving out the therapists. The practices might differ only slightly in body image, for example, while the therapists deliver the programme and seem the more likely source of differences between clients. A researcher might then choose the therapists-only analysis. In this trial, however, the practices are the level of the intervention, and this is where the third factor comes in. The therapists-only analysis treats each therapist as a separate unit, although therapists of the same practice share the practice and therefore also the intervention. The analysis cannot do otherwise, because it does not know which practice a therapist works in. Figure 9 illustrates this. The number of independent units is therefore the number of therapists instead of the number of practices. As a result, the standard error of the intervention effect would be too small, and the type I error rate would rise above α. For balanced designs, Moerbeek (2004) showed that leaving out the level at which a predictor varies always makes the standard error of that predictor too small.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-se-counting" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-se-counting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-se-counting-1.png" class="img-fluid figure-img" width="960">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-se-counting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: What the therapists-only analysis sees, and what the data contain (invented numbers)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-null" class="quarto-xref">Figure&nbsp;10</a> illustrates this with many simulated trials in which the intervention has no effect, with 3 clients per therapist. Both analyses give exactly the same estimates. The therapists-only analysis, however, reports a smaller standard error for the same estimate. Since the test divides the estimate by its standard error, the test statistic of the therapists-only analysis is larger, and it passes the critical value more often. Over many such trials, the therapists-only analysis finds a non-existing effect about once in every 11 trials. The practices-only analysis does so about once in every 21 trials, which is what the chosen α allows.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-null" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-null-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-null-1.png" class="img-fluid figure-img" width="864">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-null-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Test statistics in trials without an effect
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In the therapists-only analysis, the spread of the clients over the therapists does matter. The right column of <a href="#fig-results" class="quarto-xref">Figure&nbsp;11</a> shows that the type I error rate of this analysis rises as each therapist treats fewer clients. Two extreme cases show why. When one therapist treats all 15 clients of a practice, therapist and practice coincide, and the therapists-only analysis is the same as the full analysis. In this case, the practice-level can be safely left out of the analysis when the therapist level is included. When each therapist treats one client, therapist and client coincide. The therapists-only analysis then comes down to an analysis with a single level, which ignores all dependency between clients of the same practice.</p>
+<p>Between these two extreme cases, the excess of false positives grows as each therapist treats fewer clients. The size of the differences between therapists plays a smaller role. In the designs with 5 therapists per practice, larger differences between therapists even made the excess somewhat smaller, because the differences between practices then make up a smaller part of the variance of the therapist means. The excess was largest when the differences between therapists were small, so a small share at the therapist level offers no protection. In these simulated trials, the practices could thus not be left out without harming the test.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-results" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-results-1.png" class="img-fluid figure-img" width="912">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: False positives in the three analyses
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="what-happens-when-the-analysis-does-not-include-the-therapists-as-a-level" class="level2">
+<h2 class="anchored" data-anchor-id="what-happens-when-the-analysis-does-not-include-the-therapists-as-a-level">What happens when the analysis does not include the therapists as a level?</h2>
+<section id="do-larger-differences-between-therapists-affect-the-standard-error-when-the-therapists-are-left-out" class="level3">
+<h3 class="anchored" data-anchor-id="do-larger-differences-between-therapists-affect-the-standard-error-when-the-therapists-are-left-out">Do larger differences between therapists affect the standard error when the therapists are left out?</h3>
+<p>The researcher in the introduction expected the differences between therapists to be small, with an ICC at the therapist level that seemed negligible. The usual reasoning suggests that leaving out the therapists would then change the standard error only a little, and more so when their differences are large. The variance between therapists is one of the three parts of the variance of the practice means, however. So it is not obvious that this part can simply be left out, even when it is small.</p>
+<p>Yet, as shown earlier, leaving out the therapists does not remove their differences from the data. The practices-only analysis attributes them partly to the practices and partly to the clients. When the practices are equally large and have the same spread of clients over their therapists, these two parts together give the same variance of the practice means as in the full analysis. In that case, the size of the differences between therapists should not affect the test. Moerbeek (2004) showed the same for balanced designs: leaving out a level below the level of the intervention does not change the standard error of the intervention effect.</p>
+<p>The middle column of <a href="#fig-results" class="quarto-xref">Figure&nbsp;11</a> illustrates this with simulated trials in which the differences between therapists account for 2%, 5% or 20% of the total variation, while 5% lies between practices. How these trials were simulated is described at the end of the post. The largest share is thus four times as large as the share of the practices. For each of these shares, the type I error rate of the practices-only analysis stays close to α, just like that of the full analysis. So the practices-only analysis estimates the variation at each level incorrectly, as the worked example showed, but in these simulated trials the test of the intervention effect is not affected.</p>
+<p>That need not hold in other designs. In the simulation of Van den Noortgate, Opdenakker and Onghena (2005), the standard error of a predictor at the highest level became smaller when an intermediate level was left out, once the model also contained predictors whose values differed between groups. The size of the differences between therapists does decide how much the variation at each level changes. Van den Noortgate, Opdenakker and Onghena (2005) found that the shifts are larger when the level that is left out holds more variation. In these trials, however, that size did not decide whether the test of the intervention was affected.</p>
+</section>
+<section id="do-more-clients-per-therapist-or-an-unequal-spread-affect-the-standard-error" class="level3">
+<h3 class="anchored" data-anchor-id="do-more-clients-per-therapist-or-an-unequal-spread-affect-the-standard-error">Do more clients per therapist, or an unequal spread, affect the standard error?</h3>
+<p>The second usual suspect is how the clients are spread over the therapists. The same reasoning applies here. The number of clients per therapist and the equality of the spread change how much the therapists contribute to the variance of the practice means. The full analysis takes that contribution into account at the therapist level, and the practices-only analysis as part of the variation between and within practices. When every practice has the same number of clients and the same spread, the spread should therefore not affect the test either. For an equal spread, this is what Moerbeek (2004) showed for balanced designs.</p>
+<p>The middle column of <a href="#fig-results" class="quarto-xref">Figure&nbsp;11</a> shows what happens in six designs. In three balanced designs, the 15 clients of every practice are spread equally over 1, 5 or 15 therapists, so that each therapist treats 15, 3 or 1 of the clients. When a practice has one therapist, or each therapist has one client, the therapists cannot be told apart from the practices or from the clients. The full analysis is then the same as the practices-only analysis.</p>
+<p>In three unbalanced designs, every practice has 5 therapists and 15 clients on average. In the first, the clients of a practice are spread unequally over its therapists, while every practice has 15 clients. In the second, the practices differ in size, from 5 to 25 clients, while the clients of a practice are spread equally over its therapists. In the third, both the practice sizes and the spread differ.</p>
+<p>In each of these designs, the type I error rate of the practices-only analysis stays close to that of the full analysis. So in these trials, leaving out the therapists did not harm the test in the unbalanced designs either. The model in these trials contains only the intervention, however, so they do not show what happens with the unbalanced predictors that Van den Noortgate, Opdenakker and Onghena (2005) studied. Van Landeghem, De Fraine and Van Damme (2005) add that no rule says how far a design can deviate from a balanced one before such results stop holding, so caution is needed.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Simulation set-up and results
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Each simulated trial has 46 practices with 15 clients each in the balanced designs, and as many on average in the unbalanced designs. The scores are the sum of a deviation per practice (variance 0.05), a deviation per therapist (variance 0.02, 0.05 or 0.20), and a deviation per client, such that the total variance equals 1. A share of 0.02 for the therapists is what the researcher in the introduction might call negligible. A share of 0.20, four times the share of the practices, shows what happens when the differences between therapists are large. In the balanced designs, the 15 clients of a practice are spread equally over 1, 5 or 15 therapists, so each therapist treats 15, 3 or 1 of the clients. In the unbalanced designs, every practice has 5 therapists. When the practice sizes differ, each practice gets 5, 10, 15, 20 or 25 clients, each with the same probability. When the spread differs, each therapist treats at least one client, and the other clients of the practice are assigned to its therapists at random. So each practice has its own size and its own spread. Half of the practices are randomised to each arm. Each data set is analysed in the three ways with <code>nlme::lme</code>, using a one-sided test with the default degrees of freedom. The full analysis is only fitted when therapists and practices can be separated. With one client per therapist, the therapists-only analysis comes down to an analysis with a single level, so the simulation fits that analysis instead. Each combination is repeated 10,000 times, without an effect of the intervention.</p>
+<p>The column <em>SE ratio</em> divides the average estimated standard error by the standard deviation of the estimated effects over the simulated trials, which is the actual standard error. A ratio of 1 means that the analysis estimates the standard error correctly, and a ratio below 1 means that the standard error is too small.</p>
+<div class="cell">
+<div id="tbl-sim" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl quarto-uncaptioned" id="tbl-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1
+</figcaption>
+<div aria-describedby="tbl-sim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 42%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Share therapists</th>
+<th style="text-align: left;">Design</th>
+<th style="text-align: left;">Analysis</th>
+<th style="text-align: left;">False positives</th>
+<th style="text-align: left;">SE ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">balanced: 1 therapist, 15 clients each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.050</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">balanced: 1 therapist, 15 clients each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.050</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.048</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.048</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.088</td>
+<td style="text-align: left;">0.81</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">balanced: 15 therapists, 1 client each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.052</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">balanced: 15 therapists, 1 client each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.103</td>
+<td style="text-align: left;">0.77</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.050</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.049</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.090</td>
+<td style="text-align: left;">0.81</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.046</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.047</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.093</td>
+<td style="text-align: left;">0.79</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.054</td>
+<td style="text-align: left;">0.98</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.054</td>
+<td style="text-align: left;">0.98</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.02</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.099</td>
+<td style="text-align: left;">0.79</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">balanced: 1 therapist, 15 clients each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.049</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">balanced: 1 therapist, 15 clients each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.049</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.047</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.047</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.087</td>
+<td style="text-align: left;">0.82</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">balanced: 15 therapists, 1 client each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.052</td>
+<td style="text-align: left;">0.98</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">balanced: 15 therapists, 1 client each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.109</td>
+<td style="text-align: left;">0.76</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.047</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.047</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.087</td>
+<td style="text-align: left;">0.83</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.050</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.050</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.092</td>
+<td style="text-align: left;">0.80</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.051</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.052</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.094</td>
+<td style="text-align: left;">0.81</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">balanced: 1 therapist, 15 clients each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.051</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">balanced: 1 therapist, 15 clients each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.051</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.053</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.053</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">balanced: 5 therapists, 3 clients each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.086</td>
+<td style="text-align: left;">0.84</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">balanced: 15 therapists, 1 client each</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.048</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">balanced: 15 therapists, 1 client each</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.102</td>
+<td style="text-align: left;">0.76</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.052</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.051</td>
+<td style="text-align: left;">0.99</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">therapists unbalanced, practices balanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.084</td>
+<td style="text-align: left;">0.85</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.051</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.052</td>
+<td style="text-align: left;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">practices unbalanced, therapists balanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.085</td>
+<td style="text-align: left;">0.84</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">full</td>
+<td style="text-align: left;">0.050</td>
+<td style="text-align: left;">1.01</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">practices only</td>
+<td style="text-align: left;">0.051</td>
+<td style="text-align: left;">1.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.20</td>
+<td style="text-align: left;">both unbalanced</td>
+<td style="text-align: left;">therapists only</td>
+<td style="text-align: left;">0.079</td>
+<td style="text-align: left;">0.86</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Designs: three balanced (15 clients per practice, spread equally over 1, 5 or 15 therapists)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># and three unbalanced (5 therapists per practice, 15 clients on average)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>designs <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">design     =</span> <span class="fu">c</span>(<span class="st">"1x15"</span>, <span class="st">"5x3"</span>, <span class="st">"15x1"</span>, <span class="st">"ther_unbal"</span>, <span class="st">"prac_unbal"</span>, <span class="st">"both_unbal"</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">k          =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">15</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">5</span>),</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">prac_unbal =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">ther_unbal =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Clients per therapist in one practice</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>sizes_of <span class="ot">&lt;-</span> <span class="cf">function</span>(k, <span class="at">prac_unbal =</span> <span class="cn">FALSE</span>, <span class="at">ther_unbal =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="cf">if</span> (prac_unbal) <span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">25</span>), <span class="dv">1</span>) <span class="cf">else</span> n   <span class="co"># clients in the practice</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>ther_unbal) <span class="fu">return</span>(<span class="fu">rep</span>(m <span class="sc">/</span> k, k))                         <span class="co"># equal spread</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span> <span class="sc">+</span> <span class="fu">as.vector</span>(<span class="fu">rmultinom</span>(<span class="dv">1</span>, m <span class="sc">-</span> k, <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> k, k)))              <span class="co"># unequal spread, at least 1 each</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># One data set, practices randomised; every practice gets its own size and spread</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>gen <span class="ot">&lt;-</span> <span class="cf">function</span>(k, vt, delta, <span class="at">prac_unbal =</span> <span class="cn">FALSE</span>, <span class="at">ther_unbal =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  ve <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> vp <span class="sc">-</span> vt</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  P  <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> K</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  sz <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">seq_len</span>(P), <span class="cf">function</span>(j) <span class="fu">sizes_of</span>(k, prac_unbal, ther_unbal))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  practice  <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(P), <span class="fu">sapply</span>(sz, sum))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  therapist <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(P <span class="sc">*</span> k), <span class="fu">unlist</span>(sz))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  arm <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(practice <span class="sc">&gt;</span> K)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> delta <span class="sc">*</span> arm <span class="sc">+</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rnorm</span>(P, <span class="dv">0</span>, <span class="fu">sqrt</span>(vp))[practice] <span class="sc">+</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rnorm</span>(P <span class="sc">*</span> k, <span class="dv">0</span>, <span class="fu">sqrt</span>(vt))[therapist] <span class="sc">+</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rnorm</span>(<span class="fu">length</span>(practice), <span class="dv">0</span>, <span class="fu">sqrt</span>(ve))</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(y, arm, <span class="at">practice =</span> <span class="fu">factor</span>(practice), <span class="at">therapist =</span> <span class="fu">factor</span>(therapist))</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>one_sided <span class="ot">&lt;-</span> <span class="cf">function</span>(est, se, df) {</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">est =</span> est, <span class="at">se =</span> se, <span class="at">p =</span> <span class="fu">pt</span>(est <span class="sc">/</span> se, df, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>from_lme <span class="ot">&lt;-</span> <span class="cf">function</span>(fit) {</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  tt <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit)<span class="sc">$</span>tTable[<span class="st">"arm"</span>, ]</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">one_sided</span>(tt[[<span class="st">"Value"</span>]], tt[[<span class="st">"Std.Error"</span>]], tt[[<span class="st">"DF"</span>]])</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="co"># The three analyses. With one therapist per practice, the full analysis is the</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co"># practices-only analysis. With one client per therapist, the therapists-only</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a><span class="co"># analysis comes down to an analysis with a single level.</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>fit_all <span class="ot">&lt;-</span> <span class="cf">function</span>(d, k) {</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  out  <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  ctrl <span class="ot">&lt;-</span> <span class="fu">lmeControl</span>(<span class="at">returnObject =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  safe <span class="ot">&lt;-</span> <span class="cf">function</span>(expr) <span class="fu">tryCatch</span>(expr, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="fu">c</span>(<span class="at">est =</span> <span class="cn">NA</span>, <span class="at">se =</span> <span class="cn">NA</span>, <span class="at">p =</span> <span class="cn">NA</span>))</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  one_per_ther <span class="ot">&lt;-</span> <span class="fu">all</span>(<span class="fu">table</span>(d<span class="sc">$</span>therapist) <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (k <span class="sc">&gt;</span> <span class="dv">1</span> <span class="sc">&amp;&amp;</span> <span class="sc">!</span>one_per_ther) out<span class="sc">$</span>full <span class="ot">&lt;-</span> <span class="fu">safe</span>(<span class="fu">from_lme</span>(</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lme</span>(y <span class="sc">~</span> arm, <span class="at">random =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> practice<span class="sc">/</span>therapist, <span class="at">data =</span> d, <span class="at">control =</span> ctrl)))</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  out<span class="sc">$</span>practices <span class="ot">&lt;-</span> <span class="fu">safe</span>(<span class="fu">from_lme</span>(</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lme</span>(y <span class="sc">~</span> arm, <span class="at">random =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> practice, <span class="at">data =</span> d, <span class="at">control =</span> ctrl)))</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>  out<span class="sc">$</span>therapists <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="sc">!</span>one_per_ther) {</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">safe</span>(<span class="fu">from_lme</span>(<span class="fu">lme</span>(y <span class="sc">~</span> arm, <span class="at">random =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">|</span> therapist, <span class="at">data =</span> d, <span class="at">control =</span> ctrl)))</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>    cf <span class="ot">&lt;-</span> <span class="fu">summary</span>(<span class="fu">lm</span>(y <span class="sc">~</span> arm, <span class="at">data =</span> d))<span class="sc">$</span>coefficients[<span class="st">"arm"</span>, ]</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>    <span class="fu">one_sided</span>(cf[[<span class="st">"Estimate"</span>]], cf[[<span class="st">"Std. Error"</span>]], <span class="fu">nrow</span>(d) <span class="sc">-</span> <span class="dv">2</span>)</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>  out</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>run_cell <span class="ot">&lt;-</span> <span class="cf">function</span>(cell, nsim) {</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">replicate</span>(nsim, <span class="fu">fit_all</span>(<span class="fu">gen</span>(cell<span class="sc">$</span>k, cell<span class="sc">$</span>vt, <span class="dv">0</span>, cell<span class="sc">$</span>prac_unbal, cell<span class="sc">$</span>ther_unbal), cell<span class="sc">$</span>k),</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>                   <span class="at">simplify =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>  <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(res[[<span class="dv">1</span>]]), <span class="cf">function</span>(a) {</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>    r <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(res, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, a))</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(<span class="at">design =</span> cell<span class="sc">$</span>design, <span class="at">vt =</span> cell<span class="sc">$</span>vt, <span class="at">analysis =</span> a,</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>               <span class="at">reject   =</span> <span class="fu">mean</span>(r[, <span class="st">"p"</span>] <span class="sc">&lt;</span> alpha, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>               <span class="at">se_ratio =</span> <span class="fu">mean</span>(r[, <span class="st">"se"</span>], <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">/</span> <span class="fu">sd</span>(r[, <span class="st">"est"</span>], <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>               <span class="at">n_ok     =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(r[, <span class="st">"p"</span>])))</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>vt_values <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.02</span>, <span class="fl">0.05</span>, <span class="fl">0.20</span>)</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>nsim      <span class="ot">&lt;-</span> <span class="dv">10000</span></span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>sim_file  <span class="ot">&lt;-</span> <span class="st">"part3-sim-results-v4.rds"</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">file.exists</span>(sim_file)) {</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(sim_file)</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>  grid  <span class="ot">&lt;-</span> <span class="fu">merge</span>(designs, <span class="fu">data.frame</span>(<span class="at">vt =</span> vt_values))</span>
+<span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>  cells <span class="ot">&lt;-</span> <span class="fu">split</span>(grid, <span class="fu">seq_len</span>(<span class="fu">nrow</span>(grid)))</span>
+<span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>  cl <span class="ot">&lt;-</span> <span class="fu">makeCluster</span>(<span class="fu">max</span>(<span class="dv">1</span>, <span class="fu">detectCores</span>() <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clusterEvalQ</span>(cl, <span class="fu">library</span>(nlme))</span>
+<span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clusterExport</span>(cl, <span class="fu">c</span>(<span class="st">"K"</span>, <span class="st">"n"</span>, <span class="st">"vp"</span>, <span class="st">"alpha"</span>, <span class="st">"sizes_of"</span>, <span class="st">"gen"</span>, <span class="st">"one_sided"</span>,</span>
+<span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"from_lme"</span>, <span class="st">"fit_all"</span>, <span class="st">"run_cell"</span>, <span class="st">"nsim"</span>))</span>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">clusterSetRNGStream</span>(cl, <span class="dv">2026</span>)</span>
+<span id="cb1-87"><a href="#cb1-87" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">parLapply</span>(cl, cells, run_cell, <span class="at">nsim =</span> nsim))</span>
+<span id="cb1-88"><a href="#cb1-88" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopCluster</span>(cl)</span>
+<span id="cb1-89"><a href="#cb1-89" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rownames</span>(res) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb1-90"><a href="#cb1-90" aria-hidden="true" tabindex="-1"></a>  <span class="fu">saveRDS</span>(res, sim_file)</span>
+<span id="cb1-91"><a href="#cb1-91" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="what-this-means-for-analysis-and-planning" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-means-for-analysis-and-planning">What this means for analysis and planning</h2>
+<p>For the analysis, the most important rule is that the level of the intervention stays in the model. In a randomised trial, that is the level at which the randomisation took place. In the simulated trials, leaving out a level below the level of the intervention did not affect the test of the intervention, in the balanced designs as well as in the unbalanced designs that were simulated. It did change the estimated variation at each level, however.</p>
+<p>That conclusion also concerns only the test of the intervention. Van Landeghem, De Fraine and Van Damme (2005) showed that leaving out a level can make the standard errors of other predictors too small or too large. A characteristic of the therapist, such as years of experience, varies between therapists. When it is not in the model, its effect is part of the differences between therapists, and thus of the variance at the therapist level. When it is in the model as a predictor, leaving out the therapists would make its standard error too small. For a covariate that varies at several levels, such as body image at the start of the trial, the consequences are hard to predict.</p>
+<p>Even when leaving out a level does not harm the test, including it is still useful when the study reports how much variation there is at each level, because other researchers may use those values to plan their own trial. An ICC from an analysis without therapists contains part of the differences between therapists. Such an ICC therefore suits best a new trial in which the clients are spread over therapists in a similar way. For the planning, the choice of the level of randomisation comes first, because it determines the level of the intervention, which is the level that the analysis cannot do without.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-summary" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-summary-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: Which level can be left out in this trial
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="for-the-test-the-level-matters-more-than-the-size-of-the-differences" class="level2">
+<h2 class="anchored" data-anchor-id="for-the-test-the-level-matters-more-than-the-size-of-the-differences">For the test, the level matters more than the size of the differences</h2>
+<p>The researcher in the introduction hesitated because the differences between therapists were expected to be small. That consideration is understandable. For the test of the intervention, however, the level at which the differences occur turned out to matter more than their size. For the estimated variation at each level, the size does matter: the larger the differences between therapists, the more variation ends up at the practice and client levels when the therapists are left out.</p>
+<p>Of the three factors, the level of the intervention comes first. When the therapists lie below the level of the intervention, as in the trial of this post, leaving them out did not harm the test in the simulated trials, for each of the three sizes of their differences that were simulated. When the practices are left out instead, the level of the intervention is missing, and the type I error rate rises above α. The size of the differences between therapists and the way in which the clients are spread over the therapists mainly matter in that situation: they determine how large the error becomes, but they do not remove it.</p>
+<p>Whether the design is balanced comes second. The result of Moerbeek (2004) concerns balanced designs, and Van den Noortgate, Opdenakker and Onghena (2005) found that leaving out a level changed the standard error once the model contained unbalanced predictors.</p>
+<p>Leaving out the level at which a predictor varies is never a safe choice, unless that level coincides with a level that stays in the model. That happens, for example, when every practice has a single therapist. The therapists and the practices are then the same units, so an analysis that keeps only the therapists is the same as the full analysis. For a level below it, the trials in this post show one situation in which leaving it out did not harm the test. As Van Landeghem, De Fraine and Van Damme (2005) stress, the consequences of leaving out a level depend on the details of the design and the model, so in another situation the result can differ. When the model can be estimated, including every level that the data contain therefore remains the safer choice.</p>
+</section>
+<section id="further-reading" class="level2">
+<h2 class="anchored" data-anchor-id="further-reading">Further reading</h2>
+<ul>
+<li>Moerbeek, M. (2004). The consequence of ignoring a level of nesting in multilevel analysis. <em>Multivariate Behavioral Research, 39</em>(1), 129–149. https://doi.org/10.1207/s15327906mbr3901_5</li>
+<li>Van Landeghem, G., De Fraine, B., &amp; Van Damme, J. (2005). The consequence of ignoring a level of nesting in multilevel analysis: A comment. <em>Multivariate Behavioral Research, 40</em>(4), 423–434. https://doi.org/10.1207/s15327906mbr4004_2</li>
+<li>Van den Noortgate, W., Opdenakker, M.-C., &amp; Onghena, P. (2005). The effects of ignoring a level in multilevel analysis. <em>School Effectiveness and School Improvement, 16</em>(3), 281–303. https://doi.org/10.1080/09243450500114850</li>
+</ul>
+<p><strong>Questions? Any references that should be included as well? Found this useful? I’m on social media and happy to discuss!</strong></p>
+<div style="display:flex; gap:20px;">
+<a href="https://github.com/XynthiaKavelaars/bmco" target="_blank"><svg aria-hidden="true" role="img" viewbox="0 0 496 512" style="height:1em;width:0.97em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"></path></svg> Github</a><a href="https://bsky.app/profile/xynthia-kavelaars.bsky.social" target="_blank"><svg aria-hidden="true" role="img" viewbox="0 0 576 512" style="height:1em;width:1.12em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3c3.4 .4 6.7 .9 10 1.3zM288 227.1C261.9 176.4 190.9 81.9 124.9 35.3C61.6-9.4 37.5-1.7 21.6 5.5C3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7c3.3-.5 6.6-.9 10-1.4c-3.3 .5-6.6 1-10 1.4C74.3 308.6-9.1 342.8 100.3 464.5C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4c102.4-103.4 28.1-156-65.8-169.9c-3.3-.4-6.7-.8-10-1.3c3.4 .4 6.7 .9 10 1.3c64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1z"></path></svg> BlueSky</a><a href="https://mastodon.social/@xynthiakavelaars" target="_blank"><svg aria-hidden="true" role="img" viewbox="0 0 448 512" style="height:1em;width:0.88em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M433 179.11c0-97.2-63.71-125.7-63.71-125.7-62.52-28.7-228.56-28.4-290.48 0 0 0-63.72 28.5-63.72 125.7 0 115.7-6.6 259.4 105.63 289.1 40.51 10.7 75.32 13 103.33 11.4 50.81-2.8 79.32-18.1 79.32-18.1l-1.7-36.9s-36.31 11.4-77.12 10.1c-40.41-1.4-83-4.4-89.63-54a102.54 102.54 0 0 1-.9-13.9c85.63 20.9 158.65 9.1 178.75 6.7 56.12-6.7 105-41.3 111.23-72.9 9.8-49.8 9-121.5 9-121.5zm-75.12 125.2h-46.63v-114.2c0-49.7-64-51.6-64 6.9v62.5h-46.33V197c0-58.5-64-56.6-64-6.9v114.2H90.19c0-122.1-5.2-147.9 18.41-175 25.9-28.9 79.82-30.8 103.83 6.1l11.6 19.5 11.6-19.5c24.11-37.1 78.12-34.8 103.83-6.1 23.71 27.3 18.4 53 18.4 175z"></path></svg> Mastodon</a><a href="http://www.linkedin.com/in/xynthia-kavelaars-7a0377129" target="_blank"><svg aria-hidden="true" role="img" viewbox="0 0 448 512" style="height:1em;width:0.88em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"></path></svg> LinkedIn</a><a href="https://orcid.org/0000-0003-1600-3153" target="_blank"><svg aria-hidden="true" role="img" viewbox="0 0 512 512" style="height:1em;width:1em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M294.75 188.19h-45.92V342h47.47c67.62 0 83.12-51.34 83.12-76.91 0-41.64-26.54-76.9-84.67-76.9zM256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm-80.79 360.76h-29.84v-207.5h29.84zm-14.92-231.14a19.57 19.57 0 1 1 19.57-19.57 19.64 19.64 0 0 1-19.57 19.57zM300 369h-81V161.26h80.6c76.73 0 110.44 54.83 110.44 103.85C410 318.39 368.38 369 300 369z"></path></svg> ORCID</a><a href="https://www.researchgate.net/profile/Xynthia-Kavelaars" target="_blank"><svg aria-hidden="true" role="img" viewbox="0 0 448 512" style="height:1em;width:0.88em;vertical-align:-0.125em;margin-left:auto;margin-right:auto;font-size:inherit;fill:currentColor;overflow:visible;position:relative;"><path d="M0 32v448h448V32H0zm262.2 334.4c-6.6 3-33.2 6-50-14.2-9.2-10.6-25.3-33.3-42.2-63.6-8.9 0-14.7 0-21.4-.6v46.4c0 23.5 6 21.2 25.8 23.9v8.1c-6.9-.3-23.1-.8-35.6-.8-13.1 0-26.1.6-33.6.8v-8.1c15.5-2.9 22-1.3 22-23.9V225c0-22.6-6.4-21-22-23.9V193c25.8 1 53.1-.6 70.9-.6 31.7 0 55.9 14.4 55.9 45.6 0 21.1-16.7 42.2-39.2 47.5 13.6 24.2 30 45.6 42.2 58.9 7.2 7.8 17.2 14.7 27.2 14.7v7.3zm22.9-135c-23.3 0-32.2-15.7-32.2-32.2V167c0-12.2 8.8-30.4 34-30.4s30.4 17.9 30.4 17.9l-10.7 7.2s-5.5-12.5-19.7-12.5c-7.9 0-19.7 7.3-19.7 19.7v26.8c0 13.4 6.6 23.3 17.9 23.3 14.1 0 21.5-10.9 21.5-26.8h-17.9v-10.7h30.4c0 20.5 4.7 49.9-34 49.9zm-116.5 44.7c-9.4 0-13.6-.3-20-.8v-69.7c6.4-.6 15-.6 22.5-.6 23.3 0 37.2 12.2 37.2 34.5 0 21.9-15 36.6-39.7 36.6z"></path></svg> ResearchGate</a>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="A note on AI assistance">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>A note on AI assistance
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This post was developed in collaboration with Claude (Anthropic). Claude contributed to drafting and revising the text, and generated the R code used to produce the figures, based on an iterative exchange about content, framing, and design. The running example, the technical content, and all final editorial decisions are my own.</p>
+</div>
+</div>
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><pre class="sourceCode code-with-copy quarto-appendix-bibtex"><code class="sourceCode bibtex">@online{kavelaars2026,
+  author = {Kavelaars, Xynthia},
+  title = {Sample Size Planning for Clustered Data – {Part} 3: {Which}
+    Level Can You Leave Out?},
+  date = {2026-11-25},
+  url = {https://xynthiakavelaars.github.io/OpenInferenceLab/posts/2026-11-multilevel-leave-level-out/},
+  langid = {en}
+}
+</code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-kavelaars2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+Kavelaars, Xynthia. 2026. <span>“Sample Size Planning for Clustered Data
+– Part 3: Which Level Can You Leave Out?”</span> November 25. <a href="https://xynthiakavelaars.github.io/OpenInferenceLab/posts/2026-11-multilevel-leave-level-out/">https://xynthiakavelaars.github.io/OpenInferenceLab/posts/2026-11-multilevel-leave-level-out/</a>.
+</div></div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/xynthiakavelaars\.github\.io\/OpenInferenceLab");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

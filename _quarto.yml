@@ -53,12 +53,15 @@ execute:
   
 format:
   html:
-    theme: minty
-    css: 
+    grid:
+      body-width: 680px
+    theme:
+      - minty
       - styles.scss
+    css:
       - hide-citation.css
     toc: true
     highlight-style: github
     include-in-header:
-      - analytics.html  #
-      - header_tags.html  #
+      - analytics.html
+      - header_tags.html

@@ -1,95 +1,200 @@
 /*-- scss:defaults --*/
+
+// One colour set for the whole blog: the same four colours as the figures (style_defs.R)
+$oil-teal:   #2B8A7A;   // main
+$oil-dark:   #1a5d54;   // headings, emphasis
+$oil-light:  #8FD3C1;   // light fills
+$oil-accent: #D9963B;   // accent (second arm, teaser)
+$oil-tint:   #F3F9F7;   // pale background
+$oil-line:   #D9EBE4;   // thin lines and borders
+
 $code-bg: #F5F5F5;
-$code-color: #2B8A7A;
-$callout-color-note: #1D9E75;
+$code-color: $oil-dark;
+$callout-color-note: $oil-teal;
+$callout-color-tip: $oil-accent;
 
 /*-- scss:rules --*/
-pre {
-  background-color: #F5F5F5 !important;
-  border-left: 4px solid #2B8A7A !important;
-  padding: 1rem !important;
+
+/* ==========================================================
+   POST TEXT
+   ========================================================== */
+
+/* Calmer reading: more line height, more space between paragraphs, shorter lines */
+main.content p,
+main.content li {
+  line-height: 1.68;
+}
+main.content > p,
+main.content > ul,
+main.content > ol {
+  max-width: 44rem;              /* about 70 characters a line */
+}
+main.content p {
+  margin-bottom: 1.15rem;
 }
 
-code {
-  color: #2B8A7A !important;
-  background-color: #F5F5F5 !important;
+/* ---------- Headings ---------- */
+/* H2: more space above and the same short teal bar as the titles on the homepage */
+main.content h2 {
+  position: relative;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  margin-bottom: 1rem;
+  color: $oil-dark;
+  border-bottom: none;
+}
+main.content h2::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  height: 4px;
+  background: $oil-teal;
+  border-radius: 999px;
 }
 
-div.callout-note {
-  background-color: #F8FCFA !important;
-  border-top-color: #D9EBE4 !important;
-  border-right-color: #D9EBE4 !important;
-  border-bottom-color: #D9EBE4 !important;
-  border-left-color: #1D9E75 !important;
+/* H3: teal and a step smaller, so that the hierarchy is visible while scrolling */
+main.content h3 {
+  margin-top: 2rem;
+  margin-bottom: .6rem;
+  font-size: 1.18rem;
+  color: $oil-teal;
 }
 
-i.callout-icon {
-  filter: brightness(0) saturate(100%) invert(38%) sepia(94%) saturate(1084%) hue-rotate(126deg) brightness(94%) contrast(93%);
+/* ---------- Teaser ---------- */
+/* Use in a post as:  ::: {.teaser}  **Question?** Short answer.  ::: */
+.teaser {
+  max-width: 44rem;
+  margin: 1.5rem 0 2.2rem;
+  padding: 1rem 1.25rem;
+  background: $oil-tint;
+  border-left: 4px solid $oil-accent;
+  border-radius: 0 .5rem .5rem 0;
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+.teaser p:last-child {
+  margin-bottom: 0;
+}
+.teaser strong:first-child {
+  display: block;
+  margin-bottom: .3rem;
+  color: $oil-dark;
 }
 
-div.callout-note .callout-icon-container svg {
-  fill: #1D9E75 !important;
-  color: #1D9E75 !important;
+/* ---------- Figures ---------- */
+/* More white space around figures; small, grey, left-aligned captions */
+.quarto-figure {
+  margin: 2.2rem 0 2.4rem;
 }
-div.callout-note .callout-header {
-  background-color: #E1F5EE !important;
-}
-div.callout-note .callout-title-container {
-  color: #1D9E75 !important;
-}
-/* Voor {r, echo=TRUE} blokken */
-.sourceCode.r {
-  background-color: #F5F5F5 !important;
-}
-
-.sourceCode.r pre {
-  background-color: #F5F5F5 !important;
-  color: #2B8A7A !important;
-}
-
-.sourceCode.r code {
-  color: #2B8A7A !important;
-  background-color: #F5F5F5 !important;
-}
-
-/* Syntax highlighting kleuren */
-.sourceCode.r .kn,  /* keywords */
-.sourceCode.r .kc,  /* keyword constants */
-.sourceCode.r .k,   /* keywords */
-.sourceCode.r .nb,  /* built-ins */
-.sourceCode.r .nf,  /* functions */
-.sourceCode.r .st,  /* strings */
-.sourceCode.r .ss,  /* special strings */
-.sourceCode.r .dl   /* delimiters */
-{
-  color: #2B8A7A !important;
-}
-
-.sourceCode.r .cn   /* constants */ {
-  color: #4BA59C !important;
+.quarto-figure figcaption,
+figcaption.figure-caption {
+  margin-top: .5rem;
+  font-size: .86rem;
+  font-style: normal;
+  color: #6b6b6b;
+  text-align: left;
 }
 
 /* ==========================================================
-   BLOG LISTINGS (Homepage + Posts)
+   CALLOUTS
    ========================================================== */
 
-/* ---------- Card ---------- */
+/* Open callouts (e.g. the running example): pale tint, coloured left border */
+div.callout-note {
+  background-color: $oil-tint !important;
+  border-top-color: $oil-line !important;
+  border-right-color: $oil-line !important;
+  border-bottom-color: $oil-line !important;
+  border-left-color: $oil-teal !important;
+}
+div.callout-note .callout-header {
+  background-color: #E4F3EE !important;
+}
+div.callout-note .callout-title-container {
+  color: $oil-dark !important;
+}
+div.callout-note .callout-icon-container svg {
+  fill: $oil-teal !important;
+  color: $oil-teal !important;
+}
+i.callout-icon {
+  filter: brightness(0) saturate(100%) invert(38%) sepia(40%) saturate(900%) hue-rotate(125deg) brightness(90%);
+}
+
+/* Collapsible callouts (worked example, simulation): white, dashed border,
+   so that readers see at once that the content is optional */
+div.callout:has(.callout-header[data-bs-toggle="collapse"]) {
+  background-color: #fff !important;
+  border: 1px dashed $oil-light !important;
+  border-left: 4px solid $oil-light !important;
+}
+div.callout:has(.callout-header[data-bs-toggle="collapse"]) .callout-header {
+  background-color: #fff !important;
+  cursor: pointer;
+}
+div.callout:has(.callout-header[data-bs-toggle="collapse"]) .callout-title-container {
+  color: $oil-teal !important;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   TABLES AND CODE
+   ========================================================== */
+
+main.content table.table {
+  font-size: .9rem;
+}
+main.content table.table thead th {
+  border-bottom: 2px solid $oil-teal;
+  color: $oil-dark;
+}
+main.content table.table tbody tr:nth-child(odd) {
+  background-color: $oil-tint;
+}
+
+pre,
+.sourceCode {
+  background-color: $code-bg !important;
+}
+pre {
+  border-left: 4px solid $oil-teal !important;
+  padding: 1rem !important;
+}
+code {
+  color: $oil-dark !important;
+  background-color: $code-bg !important;
+}
+
+/* Syntax colours in two tints plus grey comments (Quarto's own class names) */
+.sourceCode .fu { color: $oil-teal !important; }                     /* functions */
+.sourceCode .kw,
+.sourceCode .cf { color: $oil-dark !important; font-weight: 600; }   /* keywords, control flow */
+.sourceCode .st { color: #9A5F16 !important; }                       /* strings */
+.sourceCode .dv,
+.sourceCode .fl,
+.sourceCode .cn { color: $oil-teal !important; }                     /* numbers, constants */
+.sourceCode .co { color: #7f8c89 !important; font-style: italic; }   /* comments */
+.sourceCode .ot,
+.sourceCode .op,
+.sourceCode .va { color: #333 !important; }                          /* other, operators, variables */
+
+/* ==========================================================
+   BLOG LISTINGS (Homepage + Posts) — unchanged apart from colour variables
+   ========================================================== */
 
 .quarto-grid-item.card {
-  background: #F8FCFA;
-  border: 1px solid #D9EBE4;
+  background: $oil-tint;
+  border: 1px solid $oil-line;
   border-radius: .6rem;
   transition: transform .15s ease, box-shadow .15s ease;
 }
-
 .quarto-grid-item.card:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(0,0,0,.08);
 }
 
-
-
-/* ---------- Thumbnail ---------- */
 .quarto-grid-item .card-img-top {
   height: 220px;
   display: flex;
@@ -106,9 +211,6 @@ div.callout-note .callout-title-container {
   object-fit: contain;
 }
 
-
-/* ---------- Card body ---------- */
-
 .quarto-grid-item .post-contents {
   display: flex;
   flex-direction: column;
@@ -116,148 +218,80 @@ div.callout-note .callout-title-container {
   padding: 1.2rem;
 }
 
-
-/* ---------- Title ---------- */
-
 .quarto-grid-item .listing-title {
-
   position: relative;
-
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.35;
-
   height: calc(6 * 1.35em);
-
   padding-top: .8rem;
   margin-bottom: .8rem;
-
   overflow: hidden;
-
   hyphens: auto;
   overflow-wrap: break-word;
   word-break: normal;
 }
-
 .quarto-grid-item .listing-title::before {
-
   content: "";
-
   position: absolute;
   top: 0;
   left: 0;
-
   width: 3rem;
   height: 4px;
-
-  background: #2B8A7A;
+  background: $oil-teal;
   border-radius: 999px;
-
 }
 
-
-/* ---------- Categories ---------- */
-
 .quarto-grid-item .listing-categories {
-
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
   gap: .3rem;
-
   height: calc(3 * 1.45em);
-
   overflow: hidden;
-
   margin-bottom: .8rem;
 }
-
 .quarto-grid-item .listing-category {
-
   display: inline-block;
-
   padding: .18rem .55rem;
-
   border-radius: 999px;
-
   background: rgba(43,138,122,.08);
-  color: #2B8A7A;
-
+  color: $oil-teal;
   font-size: .74rem;
   font-weight: 600;
-
 }
-
-
-/* ---------- Description ---------- */
 
 .quarto-grid-item .listing-description {
-
   line-height: 1.55;
-
   height: calc(4 * 1.55em);
-
   overflow: hidden;
-
   hyphens: auto;
   overflow-wrap: break-word;
-
   color: #555;
-
 }
 
-
-/* ---------- Attribution ---------- */
-
 .quarto-grid-item .card-attribution {
-
   margin-top: auto;
-
   padding-top: .8rem;
-
-  border-top: 1px solid #D9EBE4;
-
+  border-top: 1px solid $oil-line;
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   gap: .5rem;
-
   font-size: .85rem;
   color: #777;
-
 }
-
 .quarto-grid-item .listing-author,
 .quarto-grid-item .listing-date {
-
   white-space: nowrap;
-
 }
-
 .quarto-grid-item .listing-author {
-
   overflow: hidden;
   text-overflow: ellipsis;
-
 }
 
-/* =======================================
-   Featured posts
-   ======================================= */
-
-#featured .card-img-top {
-  height: 260px;
-}
-
-#featured .thumbnail-image {
-  max-height: 230px;
-}
-
-#featured .listing-title {
-  font-size: 1.3rem;
-}
-
-#featured .post-contents {
-  padding: 1.4rem;
-}
+/* ---------- Featured posts ---------- */
+#featured .card-img-top { height: 260px; }
+#featured .thumbnail-image { max-height: 230px; }
+#featured .listing-title { font-size: 1.3rem; }
+#featured .post-contents { padding: 1.4rem; }
